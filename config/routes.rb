@@ -3,6 +3,8 @@ Rails.application.routes.draw do
 
   namespace :api do
     post "login", to: "auth#login"
+
     resources :orders, only: [:create, :index]
+    resources :customers
   end
 end
