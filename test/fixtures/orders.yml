@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  status: MyString
+  channel: MyString
+  total: 9.99
+  customer: one
+
+two:
+  status: MyString
+  channel: MyString
+  total: 9.99
+  customer: two
