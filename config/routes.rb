@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
     resources :orders, only: [:create, :index]
     resources :customers, only: [:create, :index, :show, :update, :destroy]
+    resources :products
 
   end
 end
