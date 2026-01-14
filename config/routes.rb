@@ -5,6 +5,6 @@ Rails.application.routes.draw do
     post "login", to: "auth#login"
 
     resources :orders, only: [:create, :index]
-    resources :customers
+    resources :customers, only: [:create, :index, :show]
   end
 end
