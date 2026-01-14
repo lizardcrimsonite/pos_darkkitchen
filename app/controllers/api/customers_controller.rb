@@ -34,6 +34,13 @@ class Api::CustomersController < ApplicationController
       render json: { errors: customer.errors.full_messages }, status: :unprocessable_entity
     end
   end
+  # DELETE /api/customers/:id
+  def destroy
+    customer = Customer.find(params[:id])
+    customer.destroy
+
+    render json: { message: "Cliente eliminado correctamente" }
+  end
 
   private
 
