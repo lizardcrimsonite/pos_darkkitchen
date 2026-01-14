@@ -4,17 +4,26 @@ class ApplicationController < ActionController::API
   private
 
   def authorize_request
-    header = request.headers['Authorization']
+    header = request.headers["Authorization"]
     Rails.logger.info "AUTH HEADER: #{header}"
 
-    token = header.split(' ').last if header
-
-    begin
-      decoded = JsonWebToken.decode(token)
-      @current_user = User.find(decoded["user_id"])
-    rescue => e
-      Rails.logger.error "AUTH ERROR: #{e.message}"
-      render json: { error: 'No autorizado' }, status: :unauthorized
+    if header.nil?
+      render json: { error: "Token no enviado" }, status: :unauthorized
+      return
     end
+
+    token = header.split(" ").last
+    decoded = JsonWebToken.decode(token)
+
+    Rails.logger.info "DECODED TOKEN: #{decoded}"
+
+    if decoded.nil?
+      render json: { error: "Token inválido" }, status: :unauthorized
+      return
+    end
+
+    @current_user = User.find(decoded["user_id"])
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "Usuario no encontrado" }, status: :unauthorized
   end
 end
