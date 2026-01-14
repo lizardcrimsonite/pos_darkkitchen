@@ -4,6 +4,15 @@ class Api::CustomersController < ApplicationController
   # GET /api/customers
   def index
     customers = Customer.all
+
+    if params[:phone].present?
+      customers = customers.where("phone ILIKE ?", "%#{params[:phone]}%")
+    end
+
+    if params[:name].present?
+      customers = customers.where("name ILIKE ?", "%#{params[:name]}%")
+    end
+
     render json: customers
   end
 
