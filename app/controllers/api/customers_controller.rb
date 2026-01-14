@@ -1,33 +1,20 @@
 class Api::CustomersController < ApplicationController
+  before_action :authorize_request
 
-  # GET /api/customers
-  # Permite filtrar por nombre y teléfono
   def index
     customers = Customer.all
 
-    if params[:phone].present?
-      customers = customers.where("phone ILIKE ?", "%#{params[:phone]}%")
-    end
+    customers = customers.where("phone ILIKE ?", "%#{params[:phone]}%") if params[:phone].present?
+    customers = customers.where("name ILIKE ?", "%#{params[:name]}%") if params[:name].present?
 
-    if params[:name].present?
-      customers = customers.where("name ILIKE ?", "%#{params[:name]}%")
-    end
-
-    render json: customers, status: :ok
+    render json: customers
   end
 
-  # GET /api/customers/:id
   def show
-    customer = Customer.find_by(id: params[:id])
-
-    if customer
-      render json: customer, status: :ok
-    else
-      render json: { error: "Cliente no encontrado" }, status: :not_found
-    end
+    customer = Customer.find(params[:id])
+    render json: customer
   end
 
-  # POST /api/customers
   def create
     customer = Customer.new(customer_params)
 
@@ -38,9 +25,18 @@ class Api::CustomersController < ApplicationController
     end
   end
 
+  def update
+    customer = Customer.find(params[:id])
+
+    if customer.update(customer_params)
+      render json: customer
+    else
+      render json: { errors: customer.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
   private
 
-  # Strong Parameters: protege los campos permitidos
   def customer_params
     params.require(:customer).permit(:name, :phone, :email, :address)
   end
