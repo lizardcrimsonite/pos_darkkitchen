@@ -9,7 +9,7 @@ class JsonWebToken
   def self.decode(token)
     body = JWT.decode(token, SECRET_KEY, true, { algorithm: "HS256" })[0]
     HashWithIndifferentAccess.new(body)
-  rescue
+  rescue JWT::DecodeError, JWT::ExpiredSignature
     nil
   end
 end

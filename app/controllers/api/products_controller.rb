@@ -1,27 +1,24 @@
+# app/controllers/api/products_controller.rb
 class Api::ProductsController < ApplicationController
+  before_action :authorize_request
   before_action :set_product, only: [:show, :update, :destroy]
 
   # GET /api/products
-  # Lista todos los productos
   def index
-    products = Product.all
+    products = Product.includes(:category)
 
-    if params[:category_id].present?
-      products = products.where(category_id: params[:category_id])
-    end
+    products = products.where(category_id: params[:category_id]) if params[:category_id]
+    products = products.available if params[:available] == "true"
 
     render json: products
   end
 
-
   # GET /api/products/:id
-  # Muestra un producto específico
   def show
     render json: @product
   end
 
   # POST /api/products
-  # Crea un nuevo producto
   def create
     product = Product.new(product_params)
 
@@ -33,7 +30,6 @@ class Api::ProductsController < ApplicationController
   end
 
   # PUT /api/products/:id
-  # Actualiza un producto
   def update
     if @product.update(product_params)
       render json: @product
@@ -43,21 +39,28 @@ class Api::ProductsController < ApplicationController
   end
 
   # DELETE /api/products/:id
-  # Elimina un producto
   def destroy
     @product.destroy
-    render json: { message: "Producto eliminado correctamente" }
+    render json: { message: "Producto eliminado" }
   end
 
   private
 
-  # Busca el producto por ID
   def set_product
     @product = Product.find(params[:id])
   end
 
-  # Parámetros permitidos
   def product_params
-    params.require(:product).permit(:name, :price, :category_id)
+    params.require(:product).permit(
+      :name,
+      :description,
+      :price,
+      :cost,
+      :stock,
+      :sku,
+      :available,
+      :image_url,
+      :category_id
+    )
   end
 end
