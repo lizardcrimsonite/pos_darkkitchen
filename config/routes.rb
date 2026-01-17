@@ -13,6 +13,9 @@ Rails.application.routes.draw do
 
     # Pedidos
     resources :orders, only: [:index, :create] do
+      collection do
+        get :kitchen   # 👨‍🍳 Panel de cocina
+      end
       member do
         patch :update_status   # Para cocina / delivery
       end
