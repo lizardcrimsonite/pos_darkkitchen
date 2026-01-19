@@ -15,15 +15,38 @@ class Order < ApplicationRecord
     cancelled: 4
   }
 
+  # ============================
   # Validaciones
+  # ============================
   validates :order_items, presence: true
   validates :total, numericality: { greater_than_or_equal_to: 0 }
 
-  # Calcular total antes de guardar
+  # ============================
+  # Callbacks
+  # ============================
   before_validation :calculate_total
+
+  # ============================
+  # Serialización para la API
+  # ============================
+  def as_json(options = {})
+    super(
+      include: {
+        customer: { only: [:name, :phone] },
+        order_items: {
+          include: { product: { only: :name } },
+          only: [:quantity, :price]
+        }
+      },
+      only: [:id, :status, :channel, :created_at, :total]
+    )
+  end
 
   private
 
+  # ============================
+  # Calcular total del pedido
+  # ============================
   def calculate_total
     self.total = order_items.sum { |item| item.quantity * item.price }
   end
