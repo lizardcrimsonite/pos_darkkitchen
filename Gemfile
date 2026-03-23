@@ -11,7 +11,7 @@ gem "pg", "~> 1.5"
 gem "puma", ">= 5.0"
 
 # Autenticación
-gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.22"
 gem "jwt"
 
 # Procesamiento de imágenes (si luego usas productos con fotos)
